@@ -1,0 +1,110 @@
+services:
+  asterisk:
+    image: andrius/asterisk:latest
+    container_name: health-seva-asterisk
+    hostname: asterisk
+    
+    # Network configuration for Windows Docker Desktop
+    network_mode: bridge
+    
+    volumes:
+      # Configuration files
+      - ./docker-asterisk/conf/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./docker-asterisk/conf/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./docker-asterisk/conf/rtp.conf:/etc/asterisk/rtp.conf:ro
+      
+      # Recordings storage
+      - ./recordings:/var/spool/asterisk/monitor
+      - ./docker-asterisk/monitor:/var/spool/asterisk/recordings
+      
+      # Logs
+      - ./docker-asterisk/logs:/var/log/asterisk
+      
+      # Audio files for IVR
+      - ./docker-asterisk/audio:/var/lib/asterisk/sounds/custom
+    
+    environment:
+      - TZ=Asia/Kolkata
+      - ASTERISK_UID=100
+      - ASTERISK_GID=101
+    
+    ports:
+      # SIP UDP
+      - "5060:5060/udp"
+      # SIP TCP
+      - "5060:5060/tcp"
+      # RTP
+      - "10000-10100:10000-10100/udp"
+      # AMI (Asterisk Management Interface)
+      - "5038:5038/tcp"
+      # ARI (Asterisk REST Interface)
+      - "8088:8088/tcp"
+    
+    command: /bin/sh -c "
+      mkdir -p /var/spool/asterisk/monitor /var/spool/asterisk/recordings /var/log/asterisk /var/lib/asterisk/sounds/custom &&
+      chown -R asterisk:asterisk /var/spool/asterisk /var/log/asterisk &&
+      /usr/sbin/asterisk -f
+      "
+    
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "asterisk", "-rx", "core show version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  fastapi:
+    image: python:3.11-slim
+    container_name: health-seva-backend
+    
+    working_dir: /app
+    
+    volumes:
+      - .:/app
+      - ./recordings:/app/recordings
+      - ./docker-asterisk/monitor:/app/docker-asterisk/monitor
+    
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=sqlite:////app/health_seva.db
+      - ASTERISK_HOST=docker.for.win.localhost
+      - ASTERISK_AMI_PORT=5038
+      - ASTERISK_AMI_USER=healthseva
+      - ASTERISK_AMI_SECRET=healthseva_ami_secret
+      - FASTAPI_URL=http://localhost:8000
+      - EMERGENCY_EXTENSION=5000
+      - SIP_PASSWORD=1234
+      - ADMIN_PHONE=9980878406
+      - ADMIN_PASSWORD=admin123
+    
+    command: >
+      bash -c "
+      pip install --no-cache-dir -r requirements.txt &&
+      python main.py
+      "
+    
+    ports:
+      - "8000:8000/tcp"
+    
+    depends_on:
+      - asterisk
+    
+    restart: unless-stopped
+
+networks:
+  default:
+    name: health-seva-network
+    driver: bridge

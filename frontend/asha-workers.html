@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Seva – ASHA Workers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-blue-700 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-6">
+        <span class="font-bold text-lg">Health Seva</span>
+        <a href="dashboard.html" class="hover:text-blue-200">Dashboard</a>
+        <a href="asha-workers.html" class="text-blue-200 font-medium">ASHA Workers</a>
+        <a href="call-logs.html" class="hover:text-blue-200">Call Logs</a>
+      </div>
+      <button onclick="logout()" class="text-sm bg-blue-800 hover:bg-blue-900 px-3 py-1 rounded">Logout</button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">ASHA Workers</h1>
+    <div id="workersGrid" class="grid gap-4"></div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/websocket.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    if (!checkAuth()) throw '';
+
+    async function loadWorkers() {
+      const workers = await api.getAshaWorkers();
+      document.getElementById('workersGrid').innerHTML = workers.map(w => `
+        <div class="bg-white rounded-xl shadow p-5 flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-lg text-blue-900">${w.name}</h3>
+            <p class="text-gray-600">${w.village}</p>
+            <p class="text-sm text-gray-500 mt-1">SIP ${w.sip_extension || '—'} · ${w.phone}</p>
+          </div>
+          <button onclick="toggleAsha(${w.id}, ${!w.is_available})"
+            class="px-4 py-2 rounded-lg font-medium ${w.is_available ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+            ${w.is_available ? 'Available' : 'Unavailable'}
+          </button>
+        </div>
+      `).join('');
+    }
+    loadWorkers();
+    const ws = new HealthSevaWS(() => loadWorkers());
+    ws.connect();
+  </script>
+</body>
+</html>

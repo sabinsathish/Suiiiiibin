@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Seva – Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 min-h-screen" onload="initDashboard()">
+  <nav class="bg-blue-700 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-6">
+        <span class="font-bold text-lg">Health Seva</span>
+        <a href="dashboard.html" class="text-blue-200 font-medium">Dashboard</a>
+        <a href="asha-workers.html" class="hover:text-blue-200">ASHA Workers</a>
+        <a href="call-logs.html" class="hover:text-blue-200">Call Logs</a>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="adminName" class="text-sm text-blue-200"></span>
+        <button onclick="logout()" class="text-sm bg-blue-800 hover:bg-blue-900 px-3 py-1 rounded">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Emergency Dashboard</h1>
+        <p id="telephonyStatus" class="text-xs text-gray-500 mt-1">Checking telephony...</p>
+      </div>
+      <div class="flex gap-2 items-end flex-wrap">
+        <div>
+          <label class="text-xs text-gray-600">Village</label>
+          <select id="simVillage" class="block border rounded px-2 py-1 text-sm">
+            <option>Kolar</option>
+            <option>Hoskote</option>
+            <option>Malur</option>
+            <option>Mulbagal</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-600">Caller</label>
+          <input id="simPhone" value="9876543210" class="block border rounded px-2 py-1 text-sm w-32">
+        </div>
+        <div>
+          <label class="text-xs text-gray-600">Language</label>
+          <select id="simLang" class="block border rounded px-2 py-1 text-sm">
+            <option value="english">English</option>
+            <option value="kannada">Kannada</option>
+            <option value="hindi">Hindi</option>
+          </select>
+        </div>
+        <button onclick="simulateCall()"
+          class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+          Simulate IVR Call
+        </button>
+      </div>
+    </div>
+
+    <!-- Analytics -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-lg shadow p-4 border-l-4 border-blue-600">
+        <p class="text-xs text-gray-500 uppercase">Total Calls</p>
+        <p id="statTotal" class="text-2xl font-bold text-blue-900">0</p>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 border-l-4 border-amber-500">
+        <p class="text-xs text-gray-500 uppercase">Active Calls</p>
+        <p id="statActive" class="text-2xl font-bold text-amber-600">0</p>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500 uppercase">Completed</p>
+        <p id="statCompleted" class="text-2xl font-bold text-green-600">0</p>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 border-l-4 border-indigo-500">
+        <p class="text-xs text-gray-500 uppercase">ASHA Available</p>
+        <p id="statAsha" class="text-2xl font-bold text-indigo-600">0/0</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Active Calls -->
+      <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-semibold text-blue-900 mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+          Active Calls
+        </h2>
+        <div id="activeCallsList"></div>
+      </div>
+
+      <!-- ASHA Status -->
+      <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="font-semibold text-blue-900 mb-3">ASHA Status</h2>
+        <div id="ashaStatusList"></div>
+      </div>
+
+      <!-- Recent Call Logs -->
+      <div class="bg-white rounded-xl shadow p-4 md:col-span-2">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-semibold text-blue-900">Recent Call Logs</h2>
+          <a href="call-logs.html" class="text-sm text-blue-600 hover:underline">View all</a>
+        </div>
+        <div id="callLogsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/websocket.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
